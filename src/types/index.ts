@@ -32,6 +32,8 @@ export interface AvatoonModelProps {
   onRenderComplete?: () => void;
   shouldPlay: boolean;
   visemeJson?: VisemeData;
+  audioStream?: MediaStream | null;
+  audioUrl?: string;
 }
 
 /** Built-in drei lighting/environment presets. */
@@ -79,6 +81,19 @@ export interface AvatoonProps
   onError?: (error: Error) => void;
   /** Viseme keyframes (and optional audio) used to drive lip-sync. */
   visemeJson?: VisemeData;
+  /**
+   * Live audio to lip-sync to, e.g. a WebRTC voice agent or a microphone. No
+   * viseme data needed. Lip-sync starts as soon as a stream is set. The stream
+   * is only analysed, not played: play it yourself. Takes precedence over
+   * `audioUrl` and `visemeJson`. Web only.
+   */
+  audioStream?: MediaStream | null;
+  /**
+   * Audio file to play on `play()`. Lip-sync follows `visemeJson` if given (its
+   * `audio_base64` is then ignored), otherwise the sound itself (web only; the
+   * file must be same-origin or served with CORS headers).
+   */
+  audioUrl?: string;
   /** Render a built-in play/stop voice button in the scene. Defaults to `false`. */
   showPlayVoiceButton?: boolean;
 }

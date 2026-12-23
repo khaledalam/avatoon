@@ -9,4 +9,5 @@
 export { Canvas, useFrame, useThree } from '@react-three/fiber';
 export { OrbitControls, useGLTF, Environment } from '@react-three/drei';
 export { createAudioClock } from '../audio/webAudioClock';
-export type { AudioClock, AudioSource } from '../audio/types';
+export { createLiveLipSync } from '../audio/webLiveLipSync';
+export type { AudioClock, AudioSource, LiveLipSync } from '../audio/types';

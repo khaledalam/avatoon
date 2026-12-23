@@ -1,6 +1,12 @@
 import { useRef, useEffect, useState, useMemo } from 'react';
-import { useFrame, useThree, useGLTF, createAudioClock } from '../platform';
-import type { AudioClock } from '../platform';
+import {
+  useFrame,
+  useThree,
+  useGLTF,
+  createAudioClock,
+  createLiveLipSync,
+} from '../platform';
+import type { AudioClock, LiveLipSync } from '../platform';
 import * as THREE from 'three';
 import { Bone, Group, Object3D } from 'three';
 import { GLTF } from 'three/examples/jsm/loaders/GLTFLoader';
@@ -15,6 +21,8 @@ export function AvatoonModel({
   onRenderComplete,
   shouldPlay,
   visemeJson,
+  audioStream,
+  audioUrl,
 }: AvatoonModelProps) {
   const [hasRendered, setHasRendered] = useState(false);
   const calledRef = useRef(false);
@@ -25,6 +33,11 @@ export function AvatoonModel({
     Array<{ time: number; viseme: string | null }>
   >([]);
   const audioRef = useRef<AudioClock | null>(null);
+  const liveRef = useRef<LiveLipSync | null>(null);
+  // Current influence of each mouth shape while following live audio.
+  const liveWeights = useRef<Record<string, number>>({});
+  // Without a timeline, a URL's mouth shapes come from the sound itself.
+  const liveUrl = audioStream || visemeJson ? undefined : audioUrl;
 
   const group = useRef<Group | null>(null);
   const { scene: gltfScene } = useGLTF(url) as unknown as GLTF;
@@ -59,15 +72,16 @@ export function AvatoonModel({
 
   useEffect(() => {
     const loadData = () => {
-      if (!visemeJson) return;
+      if (!visemeJson || audioStream) return;
 
       setVisemeData(parseVisemes(visemeJson, phonemeToViseme));
 
-      if (visemeJson && visemeJson.audio_base64) {
+      if (audioUrl || visemeJson.audio_base64) {
         // Platform-specific clock (HTMLAudio on web, expo-av on native).
         // Returns null when audio is unavailable (e.g. SSR), so we no-op.
         const clock = createAudioClock({
           audioBase64: visemeJson.audio_base64,
+          uri: audioUrl,
         });
         if (clock) audioRef.current = clock;
       }
@@ -84,7 +98,44 @@ export function AvatoonModel({
         audioRef.current = null;
       }
     };
-  }, [visemeJson]);
+  }, [visemeJson, audioStream, audioUrl]);
+
+  useEffect(() => {
+    const source = audioStream
+      ? { stream: audioStream }
+      : liveUrl
+        ? { uri: liveUrl }
+        : null;
+    if (!source) return;
+    const live = createLiveLipSync(source);
+    liveRef.current = live;
+    return () => {
+      liveRef.current = null;
+      live?.dispose();
+      setIsTalking(false);
+    };
+  }, [audioStream, liveUrl]);
+
+  // Also re-runs when the source changes, so a new clip or stream set while
+  // playing is picked up straight away.
+  useEffect(() => {
+    const live = liveRef.current;
+    if (!live || !shouldPlay) return;
+    let cancelled = false;
+    live
+      .play()
+      .then(() => {
+        if (!cancelled) setIsTalking(true);
+      })
+      .catch(e => {
+        if (!cancelled) console.warn('avatoon: could not start audio:', e);
+      });
+    return () => {
+      cancelled = true;
+      live.pause();
+      setIsTalking(false);
+    };
+  }, [shouldPlay, audioStream, liveUrl]);
 
   useEffect(() => {
     if (shouldPlay && audioRef.current) {
@@ -252,6 +303,32 @@ export function AvatoonModel({
           mesh.morphTargetInfluences[index] = 0;
         }
       }, 50);
+    }
+  });
+
+  // Live audio: ease every mouth shape towards what is being heard.
+  useFrame((_, delta) => {
+    const live = liveRef.current;
+    const weights = liveWeights.current;
+    if (!live && Object.keys(weights).length === 0) return;
+
+    const heard = live?.sample();
+    if (heard && heard.weight > 0) weights[heard.viseme] ??= 0;
+
+    for (const key of Object.keys(weights)) {
+      const target = heard?.viseme === key ? heard.weight * 0.7 : 0;
+      // Open quickly, close a little slower; independent of frame rate.
+      const speed = target > weights[key] ? 25 : 15;
+      weights[key] += (target - weights[key]) * (1 - Math.exp(-speed * delta));
+      if (target === 0 && weights[key] < 0.001) weights[key] = 0;
+
+      for (const { mesh, visemes } of mouthMeshes.current) {
+        const index = visemes[key];
+        if (mesh.morphTargetInfluences && index !== undefined) {
+          mesh.morphTargetInfluences[index] = weights[key];
+        }
+      }
+      if (weights[key] === 0) delete weights[key];
     }
   });
 

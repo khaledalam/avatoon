@@ -11,4 +11,5 @@
 export { Canvas, useFrame, useThree } from '@react-three/fiber/native';
 export { OrbitControls, useGLTF, Environment } from '@react-three/drei/native';
 export { createAudioClock } from '../audio/expoAudioClock';
-export type { AudioClock, AudioSource } from '../audio/types';
+export { createLiveLipSync } from '../audio/nativeLiveLipSync';
+export type { AudioClock, AudioSource, LiveLipSync } from '../audio/types';

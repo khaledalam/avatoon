@@ -28,6 +28,7 @@
 
 
 ## ✨ Features
+- 🎙️ Live lip-sync from any audio: a voice agent, microphone or audio file, no viseme data needed (web)  
 - 🎤 Real-time lip-sync using phoneme-viseme mapping  
 - 🧍 Subtle head motion animation while talking  
 - 👁️ Automatic eye-blinking (when the model exposes blink morph targets)  
@@ -92,6 +93,43 @@ export default function App() {
   );
 }
 ```
+
+### Live audio — voice agents, microphone, audio files
+
+No viseme data needed: Avatoon listens to the sound and moves the mouth to match.
+
+```jsx
+// A live stream: lip-sync starts as soon as it is set
+<Avatoon glbUrl="/avatar.glb" audioStream={stream} />
+
+// An audio file: starts on play()
+<Avatoon glbUrl="/avatar.glb" audioUrl="/hello.mp3" showPlayVoiceButton />
+```
+
+Get a `stream` from a WebRTC voice agent (such as the OpenAI Realtime API) or the
+microphone:
+
+```js
+// Voice agent
+peerConnection.ontrack = e => {
+  setStream(e.streams[0]);
+  audioElement.srcObject = e.streams[0]; // plays the voice
+};
+
+// Microphone
+setStream(await navigator.mediaDevices.getUserMedia({ audio: true }));
+```
+
+- Avatoon only listens to `audioStream`, it doesn't play it. Play it yourself, as
+  above.
+- `audioUrl` must be same-origin or served with CORS headers.
+- Browsers block audio until the user interacts with the page; a stream set
+  earlier starts lip-syncing on the first click or key press.
+- Mouth shapes are estimated from the sound (five vowels, "s", "sh" and
+  silence). For the most accurate result, pass `visemeJson` too: with
+  `audioUrl`, the avatar plays the file and follows your timeline.
+- Web only for now. On React Native, use `visemeJson` (with or without
+  `audioUrl`).
 
 ### `LipSyncAvatoon` — standalone lip-sync (no audio required)
 
@@ -193,6 +231,8 @@ and R3F's native entry is most battle-tested on the v8 line (React 18 / Expo 51)
 | `onRenderComplete`    | `() => void` | `undefined`  | Callback fired when avatar finishes rendering          |
 | `onError`             | `(error: Error) => void` | `undefined` | Fired if the model fails to load (bad `glbUrl`) instead of crashing |
 | `visemeJson`          | `VisemeData` | `undefined`  | JSON structure for syncing visemes with audio playback |
+| `audioStream`         | `MediaStream \| null` | `undefined` | Live audio to lip-sync to; takes precedence over the other sources (web only) |
+| `audioUrl`            | `string`     | `undefined`  | Audio file to play; lip-sync follows `visemeJson` if given, otherwise the sound (web only) |
 | `showPlayVoiceButton` | `boolean`    | `false`      | If true, renders a play/stop voice button in the scene |
 | `fov`                 | `number`     | `24`         | Camera vertical field-of-view                          |
 | `cameraPosition`      | `[number, number, number]` | `[0, 1.45, 2.3]` | Camera position `[x, y, z]`             |

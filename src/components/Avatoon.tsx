@@ -1,5 +1,6 @@
 import {
   useState,
+  useEffect,
   Suspense,
   forwardRef,
   useImperativeHandle,
@@ -38,6 +39,8 @@ const Avatoon = forwardRef<AvatoonHandle, AvatoonProps>(function Avatoon(
     onRenderComplete,
     onError,
     visemeJson,
+    audioStream,
+    audioUrl,
     showPlayVoiceButton = false,
     fov = 24,
     cameraPosition = [0, 1.45, 2.3],
@@ -60,6 +63,13 @@ const Avatoon = forwardRef<AvatoonHandle, AvatoonProps>(function Avatoon(
     }),
     []
   );
+
+  // A live stream is already speaking, so follow it without waiting for play().
+  useEffect(() => {
+    if (!audioStream) return;
+    setReadyToPlay(true);
+    return () => setReadyToPlay(false);
+  }, [audioStream]);
 
   return (
     <>
@@ -88,6 +98,8 @@ const Avatoon = forwardRef<AvatoonHandle, AvatoonProps>(function Avatoon(
               }}
               shouldPlay={readyToPlay}
               visemeJson={visemeJson}
+              audioStream={audioStream}
+              audioUrl={audioUrl}
             />
             <SceneEnvironment
               environmentPreset={environmentPreset}
