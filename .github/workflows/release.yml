@@ -60,6 +60,16 @@ jobs:
       #   env:
       #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
+      # The CodeQL workflow may push a badge commit while this job builds, and
+      # semantic-release won't publish from a branch that is behind. Catch up,
+      # but only if nothing outside badges and charts changed.
+      - name: 🔄 Catch up with badge commits
+        run: |
+          git fetch origin main
+          if git diff --quiet HEAD FETCH_HEAD -- . ':!.github/badges' ':!assets'; then
+            git merge --ff-only FETCH_HEAD
+          fi
+
       - name: 🚀 Semantic Release
         run: npx semantic-release
         env:
