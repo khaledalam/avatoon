@@ -1,3 +1,9 @@
+## [1.11.0](https://github.com/khaledalam/avatoon/compare/v1.10.0...v1.11.0) (2026-12-24)
+
+### Features
+
+* live lip-sync from audio streams and audio urls without viseme data ([3cb7f5c](https://github.com/khaledalam/avatoon/commit/3cb7f5c3d64ebe911ee31fafe437f4fb13b49983))
+
 ## [1.10.0](https://github.com/khaledalam/avatoon/compare/v1.9.3...v1.10.0) (2026-07-15)
 
 ### Features
