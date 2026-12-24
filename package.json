@@ -1,6 +1,6 @@
 {
   "name": "avatoon",
-  "description": "A React Three Fiber component for realistic avatar lip-syncing and animations.",
+  "description": "Talking 3D avatar for React and React Native: live lip-sync from a microphone, AI voice agent or audio file (web), or from viseme data. Built on React Three Fiber.",
   "main": "lib/Avatoon.umd.js",
   "module": "lib/Avatoon.es.js",
   "types": "lib/index.d.ts",
@@ -35,11 +35,25 @@
   "keywords": [
     "avatoon",
     "avatar",
-    "react-three-fiber",
+    "3d-avatar",
+    "talking-avatar",
+    "talking-head",
+    "ai-avatar",
     "lip-sync",
+    "lipsync",
+    "viseme",
+    "voice-agent",
+    "text-to-speech",
+    "tts",
+    "react",
+    "react-native",
+    "expo",
+    "react-three-fiber",
+    "r3f",
+    "threejs",
+    "three",
     "3d",
-    "avatar-animation",
-    "threejs"
+    "avatar-animation"
   ],
   "repository": {
     "type": "git",
