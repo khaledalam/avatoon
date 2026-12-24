@@ -9,8 +9,44 @@ export type LiveViseme =
   | 'viseme_SS'
   | 'viseme_CH';
 
-/** RMS level (0–1) below which a frame is treated as silence. */
-export const SILENCE_RMS = 0.008;
+/** RMS level (0–1) below which a frame is always treated as silence. */
+export const SILENCE_RMS = 0.0012;
+
+/**
+ * Decides how far open the mouth is (0–1) from the sound level. Adapts to both
+ * the background noise and the speaker's volume, because microphones differ
+ * hugely in level: a fixed cut-off would ignore quiet ones.
+ */
+export function createLevelTracker() {
+  let noise: number | null = null;
+  let loudest = 0;
+  let digitalSilence = 0;
+
+  /** @param rms level of this frame  @param dt seconds since the last frame */
+  return (rms: number, dt: number): number => {
+    if (noise === null) {
+      if (rms < 1e-5) {
+        digitalSilence += dt;
+        return 0;
+      }
+      // A microphone picks up the room straight away, so its first sound is the
+      // background. Generated speech instead starts from pure silence.
+      noise = digitalSilence > 0.25 ? 0 : Math.min(rms, 0.02);
+    }
+
+    // Follow the quietest recent level: down quickly (the gaps between words),
+    // up slowly (so speech itself isn't mistaken for noise).
+    noise =
+      rms < noise
+        ? noise + (rms - noise) * Math.min(1, dt * 10)
+        : Math.min(rms, noise * Math.pow(2, dt / 2), 0.02);
+    noise = Math.max(noise, 0.0002);
+
+    const gate = Math.max(SILENCE_RMS, noise * 2.5);
+    loudest = Math.max(rms, loudest * Math.pow(0.75, dt), gate * 2.5);
+    return rms > gate ? Math.sqrt((rms - gate) / (loudest - gate)) : 0;
+  };
+}
 
 // Typical first/second formant frequencies (Hz), averaged across voices.
 const VOWELS: Array<[LiveViseme, number, number]> = [

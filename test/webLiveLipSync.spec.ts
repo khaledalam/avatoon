@@ -62,11 +62,19 @@ describe('createLiveLipSync (web)', () => {
     expect(el.muted).toBe(true);
     expect(ctx.input.connect).not.toHaveBeenCalledWith(ctx.destination);
 
-    expect(live.sample()).toEqual({ viseme: 'viseme_sil', weight: 0 });
+    // Half a second of pure silence, as generated speech starts with.
+    let now = performance.now();
+    const clock = jest
+      .spyOn(performance, 'now')
+      .mockImplementation(() => (now += 100));
+    for (let i = 0; i < 5; i++) {
+      expect(live.sample()).toEqual({ viseme: 'viseme_sil', weight: 0 });
+    }
     level = 0.2;
     expect(live.sample()).toEqual({ viseme: 'viseme_aa', weight: 1 });
     level = 0.05;
     expect(live.sample().weight).toBeCloseTo(0.5, 1);
+    clock.mockRestore();
 
     live.pause();
     expect(live.sample().weight).toBe(0);

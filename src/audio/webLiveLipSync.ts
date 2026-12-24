@@ -1,5 +1,9 @@
 import type { CreateLiveLipSync, LiveLipSync, LiveVisemeFrame } from './types';
-import { classifyViseme, rmsLevel, SILENCE_RMS } from '../utils/audioVisemes';
+import {
+  classifyViseme,
+  createLevelTracker,
+  rmsLevel,
+} from '../utils/audioVisemes';
 
 const SILENT: LiveVisemeFrame = { viseme: 'viseme_sil', weight: 0 };
 const GESTURES = ['pointerdown', 'keydown', 'touchend'] as const;
@@ -31,8 +35,8 @@ export const createLiveLipSync: CreateLiveLipSync = source => {
   let samples = new Float32Array(0);
   let spectrum = new Float32Array(0);
   let active = false;
-  // Recent peak level, so quiet and loud speakers open the mouth equally.
-  let loudest = 0;
+  const mouthOpening = createLevelTracker();
+  let lastSample = performance.now();
 
   const resume = () => {
     if (ctx?.state === 'suspended') ctx.resume().catch(() => {});
@@ -78,12 +82,17 @@ export const createLiveLipSync: CreateLiveLipSync = source => {
       if (!active || !ctx || !analyser) return SILENT;
       analyser.getFloatTimeDomainData(samples);
       const rms = rmsLevel(samples);
-      loudest = Math.max(rms, loudest * 0.995, SILENCE_RMS * 4);
-      if (rms < SILENCE_RMS) return SILENT;
+      const now = performance.now();
+      const weight = mouthOpening(
+        rms,
+        Math.min(0.5, (now - lastSample) / 1000)
+      );
+      lastSample = now;
+      if (weight === 0) return SILENT;
       analyser.getFloatFrequencyData(spectrum);
       return {
         viseme: classifyViseme(spectrum, ctx.sampleRate, rms),
-        weight: Math.min(1, Math.sqrt(rms / loudest)),
+        weight,
       };
     },
     dispose: () => {
