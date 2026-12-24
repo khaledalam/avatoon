@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.stage {
+  position: relative;
+  height: min(60vh, 480px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: light-dark(#eef0f4, #1c202a);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+button {
+  padding: 12px 20px;
+  border: 1px solid light-dark(#c9ced8, #3a4150);
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.primary {
+  border-color: transparent;
+  background: #4f46e5;
+  color: #fff;
+}
+
+[role='alert'] {
+  color: light-dark(#b42318, #fda29b);
+}
+
+.level {
+  max-width: 320px;
+  margin: 0 auto 16px;
+}
+
+.level__track {
+  height: 8px;
+  margin-bottom: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: light-dark(#e4e7ec, #262b36);
+}
+
+.level__bar {
+  height: 100%;
+  background: #12b76a;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.stage__note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
