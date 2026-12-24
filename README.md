@@ -11,6 +11,18 @@
 [![GitHub stars][stars-img]][stars-url]
 [![Sponsor][sponsor-img]][sponsor-url]
 
+### 🎙️ [**Mirror my voice: talk, and the avatar talks with you →**](https://khaledalam.net/avatoon/)
+
+<a href="https://khaledalam.net/avatoon/"><img src="https://raw.githubusercontent.com/khaledalam/avatoon/main/assets/mirror-my-voice.gif" alt="A 3D avatar lip-syncing live to a microphone" width="640" /></a>
+
+Live lip-sync from your microphone, in one prop. No account, no API key, and your voice never leaves your browser.
+
+```jsx
+const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+<Avatoon glbUrl="/avatar.glb" audioStream={stream} />
+```
+
 [![avatoon npm downloads](https://raw.githubusercontent.com/khaledalam/avatoon/main/assets/downloads.png)](https://npm-stat.com/charts.html?package=avatoon)
 
 
@@ -18,13 +30,9 @@
 
 > ⚛️ **Works on both React (web) and React Native (Expo).** The same `<Avatoon>` API runs in the browser (DOM `<canvas>` + `HTMLAudioElement`) and on mobile via `@react-three/fiber/native` + `expo-av` — selected automatically, so you `import { Avatoon } from 'avatoon'` on both. See [React Native (Expo)](#-react-native-expo).
 
-### 🎮 [**Try the live demo →**](https://khaledalam.net/avatoon/)
-
 [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/khaledalam/avatoon/tree/main/example)
 
-<img src="https://raw.githubusercontent.com/khaledalam/avatoon/main/test/assets/avatoon.gif" />
-
-[demo video](https://youtu.be/9ODqu2EZvtw)
+[Demo video](https://youtu.be/9ODqu2EZvtw)
 
 
 ## ✨ Features
@@ -130,6 +138,10 @@ setStream(await navigator.mediaDevices.getUserMedia({ audio: true }));
   `audioUrl`, the avatar plays the file and follows your timeline.
 - Web only for now. On React Native, use `visemeJson` (with or without
   `audioUrl`).
+
+**Try it:** [`examples/voice-agent`](https://github.com/khaledalam/avatoon/tree/main/examples/voice-agent)
+is a complete app where you talk to an AI avatar (OpenAI Realtime API), or have
+it mirror your own voice with no API key.
 
 ### `LipSyncAvatoon` — standalone lip-sync (no audio required)
 
