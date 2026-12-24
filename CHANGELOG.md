@@ -1,3 +1,10 @@
+## [1.11.1](https://github.com/khaledalam/avatoon/compare/v1.11.0...v1.11.1) (2026-12-24)
+
+### Bug Fixes
+
+* follow quiet microphones and ignore steady background noise in live lip-sync ([f27413d](https://github.com/khaledalam/avatoon/commit/f27413d9cb979b70a143bb240da050b7b6bd2c25))
+* keep the avatar visible when the lighting environment is slow or blocked ([6343c93](https://github.com/khaledalam/avatoon/commit/6343c93a708f4e985354a191582d00b7e60b832a))
+
 ## [1.11.0](https://github.com/khaledalam/avatoon/compare/v1.10.0...v1.11.0) (2026-12-24)
 
 ### Features
