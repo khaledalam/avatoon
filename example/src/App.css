@@ -232,6 +232,17 @@ body {
   background: var(--stage);
 }
 
+.stage__note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
 .stage--muted {
   background: transparent;
 }

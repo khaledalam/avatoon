@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Avatoon, LipSyncAvatoon, type AvatoonGoal } from 'avatoon';
+import { Avatoon, LipSyncAvatoon, type AvatoonGoal, type AvatoonProps } from 'avatoon';
 import './App.css';
 import visemeJson from './visemeData.json';
 
 // Resolve public assets against the Vite base URL so they work on GitHub Pages
 // (served from the /avatoon/ subpath) as well as locally.
 const avatarUrl = `${import.meta.env.BASE_URL}avatar.glb`;
+// Served from here because third-party CDNs can be slow or blocked.
+const lightingUrl = `${import.meta.env.BASE_URL}venice_sunset_1k.hdr`;
+
+const hasWebGL = (() => {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return gl !== null;
+})();
 
 const GITHUB_URL = 'https://github.com/khaledalam/avatoon';
 const NPM_URL = 'https://www.npmjs.com/package/avatoon';
@@ -23,6 +31,9 @@ const T = {
     star: '⭐ Star on GitHub',
     npm: '📦 View on npm',
     sponsor: '💖 Sponsor',
+    loading: 'Loading avatar…',
+    failed: 'The avatar could not be loaded. Check your connection and reload the page.',
+    noWebGL: '3D graphics (WebGL) are turned off in this browser. Turn on hardware acceleration in its settings, then restart it.',
     mirrorTitle: 'Mirror my voice',
     mirrorText: 'Speak, and the avatar speaks with you. Your voice never leaves your browser.',
     mirrorStart: '🎙️ Use my microphone',
@@ -51,6 +62,9 @@ const T = {
     star: '⭐ ضع نجمة على GitHub',
     npm: '📦 الحزمة على npm',
     sponsor: '💖 ادعم المشروع',
+    loading: 'جارٍ تحميل الشخصية…',
+    failed: 'تعذّر تحميل الشخصية. تحقق من اتصالك بالإنترنت ثم أعد تحميل الصفحة.',
+    noWebGL: 'الرسومات ثلاثية الأبعاد (WebGL) متوقفة في هذا المتصفح. فعّل تسريع العتاد من الإعدادات ثم أعد تشغيل المتصفح.',
     mirrorTitle: 'الشخصية تقلّد كلامك',
     mirrorText: 'تحدّث وستتحدث الشخصية معك. صوتك لا يغادر متصفحك.',
     mirrorStart: '🎙️ استخدم الميكروفون',
@@ -76,6 +90,28 @@ const T = {
 
 const stopTracks = (stream: MediaStream | null) =>
   stream?.getTracks().forEach(track => track.stop());
+
+/** An avatar that says what's going on while it loads, or if it can't. */
+function Stage({ t, ...props }: Omit<AvatoonProps, 'glbUrl'> & { t: (typeof T)[Lang] }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  if (!hasWebGL) return <p className="stage__note">{t.noWebGL}</p>;
+  return (
+    <>
+      {state !== 'ready' && (
+        <p className="stage__note" role="status">
+          {state === 'loading' ? t.loading : t.failed}
+        </p>
+      )}
+      <Avatoon
+        {...props}
+        glbUrl={avatarUrl}
+        environmentFiles={lightingUrl}
+        onRenderComplete={() => setState('ready')}
+        onError={() => setState('failed')}
+      />
+    </>
+  );
+}
 
 function MirrorCard({ t }: { t: (typeof T)[Lang] }) {
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -123,8 +159,8 @@ function MirrorCard({ t }: { t: (typeof T)[Lang] }) {
         )}
       </div>
       <div className="stage">
-        <Avatoon
-          glbUrl={avatarUrl}
+        <Stage
+          t={t}
           audioStream={stream}
           fov={16}
           cameraPosition={[0, 1.32, 2.3]}
@@ -204,13 +240,12 @@ function App({ lang = 'en' }: { lang?: Lang }) {
             </div>
           </div>
           <div className="stage">
-            <Avatoon
+            <Stage
+              t={t}
               key={goal}
-              glbUrl={avatarUrl}
               goal={goal}
               visemeJson={visemeJson}
               showPlayVoiceButton
-              onRenderComplete={() => console.log('Render complete')}
             />
           </div>
         </section>
@@ -224,7 +259,11 @@ function App({ lang = 'en' }: { lang?: Lang }) {
             </p>
           </div>
           <div className="stage stage--muted">
-            <LipSyncAvatoon glbUrl={avatarUrl} />
+            {hasWebGL ? (
+              <LipSyncAvatoon glbUrl={avatarUrl} environmentFiles={lightingUrl} />
+            ) : (
+              <p className="stage__note">{t.noWebGL}</p>
+            )}
           </div>
         </section>
       </main>
