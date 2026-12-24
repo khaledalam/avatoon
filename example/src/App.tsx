@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Avatoon, LipSyncAvatoon, type AvatoonGoal } from 'avatoon';
 import './App.css';
 import visemeJson from './visemeData.json';
@@ -23,6 +23,12 @@ const T = {
     star: '⭐ Star on GitHub',
     npm: '📦 View on npm',
     sponsor: '💖 Sponsor',
+    mirrorTitle: 'Mirror my voice',
+    mirrorText: 'Speak, and the avatar speaks with you. Your voice never leaves your browser.',
+    mirrorStart: '🎙️ Use my microphone',
+    mirrorStop: '⏹️ Stop',
+    mirrorDenied: 'Microphone access was blocked. Allow it in your browser and try again.',
+    mirrorFailed: 'No microphone could be used. Check that one is connected.',
     syncedTitle: 'Audio-synced lip-sync',
     syncedText: ['The', 'component plays audio and drives mouth shapes from a', 'timeline. Try a gesture preset:'],
     presetLabel: 'Gesture preset',
@@ -45,6 +51,12 @@ const T = {
     star: '⭐ ضع نجمة على GitHub',
     npm: '📦 الحزمة على npm',
     sponsor: '💖 ادعم المشروع',
+    mirrorTitle: 'الشخصية تقلّد كلامك',
+    mirrorText: 'تحدّث وستتحدث الشخصية معك. صوتك لا يغادر متصفحك.',
+    mirrorStart: '🎙️ استخدم الميكروفون',
+    mirrorStop: '⏹️ إيقاف',
+    mirrorDenied: 'تم حظر الوصول إلى الميكروفون. اسمح به من المتصفح ثم حاول مرة أخرى.',
+    mirrorFailed: 'تعذّر استخدام الميكروفون. تأكد من توصيله.',
     syncedTitle: 'مزامنة الشفاه مع الصوت',
     syncedText: ['يشغّل المكوّن', 'الصوت ويحرّك أشكال الفم وفق جدول زمني', '. جرّب وضعية من الوضعيات:'],
     presetLabel: 'وضعية الحركة',
@@ -61,6 +73,67 @@ const T = {
     switchLang: 'en',
   },
 };
+
+const stopTracks = (stream: MediaStream | null) =>
+  stream?.getTracks().forEach(track => track.stop());
+
+function MirrorCard({ t }: { t: (typeof T)[Lang] }) {
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const current = useRef<MediaStream | null>(null);
+
+  useEffect(() => () => stopTracks(current.current), []);
+
+  const use = (next: MediaStream | null) => {
+    stopTracks(current.current);
+    current.current = next;
+    setStream(next);
+  };
+
+  const start = async () => {
+    setError('');
+    setBusy(true);
+    try {
+      use(await navigator.mediaDevices.getUserMedia({ audio: true }));
+    } catch (e) {
+      const denied = e instanceof DOMException && e.name === 'NotAllowedError';
+      setError(denied ? t.mirrorDenied : t.mirrorFailed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="card card--wide">
+      <div className="card__head">
+        <h2>{t.mirrorTitle}</h2>
+        <p>{t.mirrorText}</p>
+        <button
+          className="btn btn--primary mirror__btn"
+          onClick={stream ? () => use(null) : start}
+          disabled={busy}
+        >
+          {stream ? t.mirrorStop : t.mirrorStart}
+        </button>
+        {error && (
+          <p className="mirror__error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+      <div className="stage">
+        <Avatoon
+          glbUrl={avatarUrl}
+          audioStream={stream}
+          fov={16}
+          cameraPosition={[0, 1.32, 2.3]}
+          cameraTarget={[0, 1.24, 0]}
+        />
+      </div>
+    </section>
+  );
+}
 
 function App({ lang = 'en' }: { lang?: Lang }) {
   const t = T[lang];
@@ -107,6 +180,8 @@ function App({ lang = 'en' }: { lang?: Lang }) {
       </header>
 
       <main className="demos">
+        <MirrorCard t={t} />
+
         <section className="card">
           <div className="card__head">
             <h2>{t.syncedTitle}</h2>

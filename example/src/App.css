@@ -152,6 +152,26 @@ body {
   flex-direction: column;
 }
 
+.card--wide {
+  grid-column: 1 / -1;
+}
+
+.card__head .mirror__btn {
+  margin-top: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.mirror__btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.card__head .mirror__error {
+  margin-top: 10px;
+  color: #d92d20;
+}
+
 .card__head {
   padding: 20px 20px 12px;
 }
