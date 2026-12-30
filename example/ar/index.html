@@ -24,10 +24,60 @@
     <meta property="og:image:alt" content="Avatoon: شخصية ثلاثية الأبعاد ناطقة مع مزامنة الشفاه لـ React" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@KhaledAlamXYZ" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://khaledalam.net/avatoon/ar/#webpage",
+            "url": "https://khaledalam.net/avatoon/ar/",
+            "name": "Avatoon: شخصيات ثلاثية الأبعاد ناطقة لـ React",
+            "inLanguage": "ar",
+            "isPartOf": {
+              "@id": "https://khaledalam.net/#website"
+            },
+            "mainEntity": {
+              "@id": "https://khaledalam.net/avatoon/#code"
+            }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://khaledalam.net/avatoon/#code",
+            "name": "Avatoon",
+            "description": "Avatoon: شخصيات ثلاثية الأبعاد متحركة مع مزامنة الشفاه لحظياً لمكتبة React Three Fiber.",
+            "url": "https://khaledalam.net/avatoon/",
+            "codeRepository": "https://github.com/khaledalam/avatoon",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": [
+              "React",
+              "React Native"
+            ],
+            "image": "https://khaledalam.net/avatoon/og.jpg",
+            "author": {
+              "@type": "Person",
+              "@id": "https://khaledalam.net/#person",
+              "name": "Khaled Alam",
+              "url": "https://khaledalam.net"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <noscript>يحتاج هذا التطبيق إلى تفعيل JavaScript.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app loads, and to readers and search engines without JavaScript. React replaces it. -->
+      <div class="page">
+        <header class="hero">
+          <h1 class="hero__title"><span aria-hidden="true">🧠</span> Avatoon</h1>
+          <p class="hero__tagline">شخصيات ثلاثية الأبعاد ناطقة لـ React وReact Native مع مزامنة لحظية للشفاه.</p>
+          <p>Avatoon مكوّن React مجاني ومفتوح المصدر. يحرّك فم الشخصية ثلاثية الأبعاد وعينيها ورأسها أثناء الكلام، بصوت من الميكروفون أو من وكيل صوتي ذكي أو من ملف صوتي. ولا يغادر صوتك المتصفح أبداً.</p>
+          <p>ثبّته بالأمر <code dir="ltr">npm install avatoon</code>، أو اطّلع على <a href="https://github.com/khaledalam/avatoon">الشيفرة على GitHub</a>، أو اقرأ <a href="https://blog.khaledalam.net/ar/avatoon-3d-talking-avatar-lip-sync-react/">كيف يعمل Avatoon</a>.</p>
+        </header>
+      </div>
+    </div>
     <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>

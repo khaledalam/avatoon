@@ -24,10 +24,60 @@
     <meta property="og:image:alt" content="Avatoon, a talking 3D avatar with lip-sync for React and React Native" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@KhaledAlamXYZ" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://khaledalam.net/avatoon/#webpage",
+            "url": "https://khaledalam.net/avatoon/",
+            "name": "Avatoon: talking 3D avatars for React with live lip-sync",
+            "inLanguage": "en",
+            "isPartOf": {
+              "@id": "https://khaledalam.net/#website"
+            },
+            "mainEntity": {
+              "@id": "https://khaledalam.net/avatoon/#code"
+            }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://khaledalam.net/avatoon/#code",
+            "name": "Avatoon",
+            "description": "Add a talking 3D avatar to your React or React Native app, with live lip-sync from a microphone, an AI voice agent or an audio file. Open source.",
+            "url": "https://khaledalam.net/avatoon/",
+            "codeRepository": "https://github.com/khaledalam/avatoon",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": [
+              "React",
+              "React Native"
+            ],
+            "image": "https://khaledalam.net/avatoon/og.jpg",
+            "author": {
+              "@type": "Person",
+              "@id": "https://khaledalam.net/#person",
+              "name": "Khaled Alam",
+              "url": "https://khaledalam.net"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app loads, and to readers and search engines without JavaScript. React replaces it. -->
+      <div class="page">
+        <header class="hero">
+          <h1 class="hero__title"><span aria-hidden="true">🧠</span> Avatoon</h1>
+          <p class="hero__tagline">Talking 3D avatars for React and React Native, with live lip-sync.</p>
+          <p>Avatoon is a free, open-source React component. It moves a 3D avatar's mouth, eyes and head while it speaks, using sound from a microphone, an AI voice agent or an audio file. Your voice never leaves the browser.</p>
+          <p>Install it with <code>npm install avatoon</code>, see the <a href="https://github.com/khaledalam/avatoon">code on GitHub</a>, or read <a href="https://blog.khaledalam.net/avatoon-3d-talking-avatar-lip-sync-react/">how Avatoon works</a>.</p>
+        </header>
+      </div>
+    </div>
     <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>
